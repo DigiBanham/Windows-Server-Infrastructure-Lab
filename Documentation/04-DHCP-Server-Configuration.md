@@ -331,6 +331,8 @@ A successful DHCP lease confirms address assignment. Internet connectivity on CL
 | Client can reach DC1 but not the internet | Check DC1's External default route and RRAS/NAT configuration |
 | DHCP warnings appear in Event Viewer | Review the DHCP Server event log and check authorization, interface binding, and service state |
 
+Two ticket-based DHCP troubleshooting scenarios in this environment, a stopped DHCP Server service and a workstation with an APIPA address, are documented in my [IT Support and Ticketing Lab](https://github.com/DigiBanham/IT-Support-and-Ticketing/blob/main/Documentation/02-DHCP-Network-Connectivity-Tickets.md).
+
 ## 9. Outcome and Next Validation
 
 I configured a DHCP IPv4 scope for the lab's internal `172.16.0.0/24` network. The scope uses the address range `172.16.0.100`–`172.16.0.200`, an eight-day lease duration, no exclusions, and scope options that direct clients to DC1 for gateway and DNS services.
