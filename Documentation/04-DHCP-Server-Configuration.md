@@ -181,7 +181,7 @@ Get-DhcpServerv4Binding |
     Format-Table InterfaceAlias, IPAddress, BindingState
 ```
 
-The output lists only the Internal adapter (`172.16.0.1`) with `BindingState` set to `True`. The External adapter does not appear because its DHCP-assigned address makes it ineligible for binding.
+The output lists only the Internal adapter (`172.16.0.1`) with `BindingState` set to `True`. The External adapter does not appear because its DHCP-assigned address makes it ineligible for binding. Because of this, no `Set-DhcpServerv4Binding` change was needed to keep the DHCP service off the External adapter.
 
 ![Get-DhcpServerv4Binding output showing the Internal adapter bound at 172.16.0.1](../Screenshots/Network-Services/DHCP/06-DHCP-NetAdapter-Binding.png)
 
@@ -222,6 +222,17 @@ The output confirms the configured scope options:
 ![Get-DhcpServerv4OptionValue output listing the router, DNS server, DNS domain name and lease options](../Screenshots/Network-Services/DHCP/08-DHCP-Scope-Options-Verification.png)
 
 *Figure 14. Scope options returned for `172.16.0.0`.*
+
+### Additional checks
+
+I also ran these checks without capturing screenshots:
+
+| Command | Result |
+|---|---|
+| `Get-WindowsFeature -Name DHCP` | DHCP Server role `Installed` |
+| `Get-Service -Name DHCPServer` | DHCP Server service `Running` |
+| `Get-DhcpServerv4ExclusionRange -ScopeId 172.16.0.0` | No exclusion ranges returned |
+| `Get-DhcpServerv4ScopeStatistics -ScopeId 172.16.0.0` | One address in use (CLIENT1) |
 
 The DHCP management console also displays green status icons for the server and IPv4 node.
 
