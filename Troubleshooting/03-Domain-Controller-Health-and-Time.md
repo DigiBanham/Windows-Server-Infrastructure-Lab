@@ -77,11 +77,11 @@ The successful synchronization replaced the previous Local CMOS Clock source. Do
 
 ## Supporting domain controller checks
 
-The supplied evidence also includes:
+I also ran these checks on DC1. The screenshots are kept in the companion AD DS repository:
 
-- `Get-Service -Name NTDS,DNS,Netlogon,DFSR`, showing the key services running.
-- `net share`, showing the `SYSVOL` and `NETLOGON` shares.
-- A subsequent DCDIAG result showing the Windows Time test passing.
+- `Get-Service -Name NTDS,DNS,Netlogon,DFSR`, showing the key services running ([screenshot](https://github.com/DigiBanham/Active-Directory-DS-Portfolio/blob/main/Screenshots/Desktop-Experience/Active-Directory/Domain-Controller-Health-and-Time/30a-Important-Services-for-ADDS.png)).
+- `net share`, showing the `SYSVOL` and `NETLOGON` shares ([screenshot](https://github.com/DigiBanham/Active-Directory-DS-Portfolio/blob/main/Screenshots/Desktop-Experience/Active-Directory/Domain-Controller-Health-and-Time/30b-Important-Shares-for-ADDS.png)).
+- A subsequent DCDIAG run showing the Windows Time test passing ([screenshot](https://github.com/DigiBanham/Active-Directory-DS-Portfolio/blob/main/Screenshots/Desktop-Experience/Active-Directory/Domain-Controller-Health-and-Time/23-DCDIAG-W32Time-Passed.png)).
 
 ## Outcome
 
