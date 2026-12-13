@@ -41,12 +41,6 @@ I installed the DHCP Server role through **Server Manager > Add Roles and Featur
 
 *Figure 1. DHCP Server role and management tools installation.*
 
-After installation, I accessed the DHCP management console from **Server Manager > Tools > DHCP**.
-
-![Opening the DHCP management console from Server Manager](../Screenshots/Network-Services/DHCP/01a-Openning-DHCP.png)
-
-*Figure 2. DHCP management console available from Server Manager's Tools menu.*
-
 ### DHCP post-installation configuration
 
 After installing the role, I opened the DHCP Post-Installation Configuration Wizard. The post-installation task creates two security groups for DHCP administration:
@@ -58,9 +52,15 @@ These groups support delegated administration of the DHCP service.
 
 ![DHCP post-installation wizard describing the security-group creation task](../Screenshots/Network-Services/DHCP/02-DHCP-Post-Install.png)
 
-*Figure 3. DHCP Post-Installation Configuration Wizard describing the DHCP Administrators and DHCP Users groups.*
+*Figure 2. DHCP Post-Installation Configuration Wizard describing the DHCP Administrators and DHCP Users groups.*
 
 In an Active Directory environment, the DHCP server must also be authorized in Active Directory before it can lease addresses. Authorization is covered in Section 5.
+
+After completing the post-installation configuration, I opened the DHCP management console from **Server Manager > Tools > DHCP**.
+
+![Opening the DHCP management console from Server Manager](../Screenshots/Network-Services/DHCP/01a-Openning-DHCP.png)
+
+*Figure 3. DHCP management console available from Server Manager's Tools menu.*
 
 ## 3. DHCP Scope Configuration
 
@@ -162,7 +162,7 @@ I confirmed the authorization with:
 Get-DhcpServerInDC | Format-Table DnsName, IPAddress
 ```
 
-DC1 (`dc1.juancloudsolutions.com`) appears in the authorized server list. The listed address, `10.0.2.15`, is DC1's External adapter address on the VirtualBox NAT network.
+DC1 (`dc1.juancloudsolutions.com`) appears in the authorized server list. The listed address, `10.0.2.15`, is DC1's External adapter address on the VirtualBox NAT network. The authorization entry is a directory record of which servers are allowed to lease addresses; it does not control which adapter serves clients. That is set by the interface binding below.
 
 ![Get-DhcpServerInDC output listing dc1.juancloudsolutions.com as an authorized DHCP server](../Screenshots/Network-Services/DHCP/04a-DC1-DHCP-Authorization-Verification.png)
 
