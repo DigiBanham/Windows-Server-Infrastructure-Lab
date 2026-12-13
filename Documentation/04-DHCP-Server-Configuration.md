@@ -60,7 +60,7 @@ These groups support delegated administration of the DHCP service.
 
 *Figure 3. DHCP Post-Installation Configuration Wizard describing the DHCP Administrators and DHCP Users groups.*
 
-In an Active Directory environment, the DHCP server must also be authorized in Active Directory before it can lease addresses to domain clients. I verify the authorization status as described in Section 5.
+In an Active Directory environment, the DHCP server must also be authorized in Active Directory before it can lease addresses. Authorization is covered in Section 5.
 
 ## 3. DHCP Scope Configuration
 
@@ -156,68 +156,40 @@ I used the **Authorize** command in the DHCP management console to authorize the
 
 *Figure 10. DHCP server authorization command in the management console.*
 
-I double checked the authorization list with:
+I confirmed the authorization with:
 
 ```powershell
 Get-DhcpServerInDC | Format-Table DnsName, IPAddress
 ```
 
-DC1 appeared in the returned list with its DHCP server address.
+DC1 (`dc1.juancloudsolutions.com`) appears in the authorized server list. The listed address, `10.0.2.15`, is DC1's External adapter address on the VirtualBox NAT network.
 
-![alt text](../Screenshots/Network-Services/DHCP/04a-DC1-DHCP-Authorization-Verification.png)
+![Get-DhcpServerInDC output listing dc1.juancloudsolutions.com as an authorized DHCP server](../Screenshots/Network-Services/DHCP/04a-DC1-DHCP-Authorization-Verification.png)
+
+*Figure 11. DC1 listed as an authorized DHCP server in Active Directory.*
 
 ### Network adapter binding
 
-DC1 has both an External and an Internal adapter. I configure DHCP to serve the internal client network rather than the VirtualBox NAT-facing adapter.
+DC1 has two adapters, but only the Internal adapter should answer DHCP requests. The DHCP Server service binds only to network connections that have a static IPv4 address. A connection that obtains its own address through DHCP is not eligible for a DHCP server binding.
 
-In section 6 I inspect the DHCP server's interface bindings with:
+DC1's Internal adapter uses the static address `172.16.0.1`, so it is eligible. The External adapter receives its address from the VirtualBox NAT DHCP service, so the DHCP Server service does not bind to it.
+
+I checked the bindings with:
 
 ```powershell
 Get-DhcpServerv4Binding |
     Format-Table InterfaceAlias, IPAddress, BindingState
 ```
-![alt text](../Screenshots/Network-Services/DHCP/06-DHCP-NetAdapter-Binding.png)
 
+The output lists only the Internal adapter (`172.16.0.1`) with `BindingState` set to `True`. The External adapter does not appear because its DHCP-assigned address makes it ineligible for binding.
 
-The intended configuration is:
+![Get-DhcpServerv4Binding output showing the Internal adapter bound at 172.16.0.1](../Screenshots/Network-Services/DHCP/06-DHCP-NetAdapter-Binding.png)
 
-- **Internal:** Enabled (true)
-- **External:** Disabled (no returned values)
-
-The External adapter is not returned by the command because DHCP is not bound to it, as intended.
-
-The following commands set the bindings to match the lab design:
-
-```powershell
-Set-DhcpServerv4Binding -InterfaceAlias "Internal" -BindingState $true
-Set-DhcpServerv4Binding -InterfaceAlias "External" -BindingState $false
-```
+*Figure 12. DHCP server binding enabled on the Internal adapter only.*
 
 ## 6. DHCP Server and Scope Verification
 
-I use the following PowerShell commands to inspect the DHCP role, service, authorization, interface bindings, scope configuration, options, exclusions, and address utilization.
-
-### Role and service
-
-```powershell
-Get-WindowsFeature -Name DHCP
-
-Get-Service -Name DHCPServer
-```
-
-### Active Directory authorization
-
-```powershell
-Get-DhcpServerInDC |
-    Format-Table DnsName, IPAddress
-```
-
-### Interface bindings
-
-```powershell
-Get-DhcpServerv4Binding |
-    Format-Table InterfaceAlias, IPAddress, BindingState
-```
+I used PowerShell on DC1 to confirm the scope configuration and the options delivered to clients. The authorization and binding checks are covered in Section 5.
 
 ### Scope configuration
 
@@ -226,7 +198,12 @@ Get-DhcpServerv4Scope -ScopeId 172.16.0.0 |
     Format-List ScopeId, Name, State, StartRange, EndRange,
                 SubnetMask, LeaseDuration
 ```
-![alt text](../Screenshots/Network-Services/DHCP/07-DHCP-Scope-Configuration-Verification.png)
+
+The scope is `Active`, with the range `172.16.0.100`–`172.16.0.200`, subnet mask `255.255.255.0` and an 8-day lease duration.
+
+![Get-DhcpServerv4Scope output showing the active 172.16.0.0 scope, range, mask and 8-day lease](../Screenshots/Network-Services/DHCP/07-DHCP-Scope-Configuration-Verification.png)
+
+*Figure 13. Scope configuration for `172.16.0.0/24`.*
 
 ### Scope options
 
@@ -234,91 +211,97 @@ Get-DhcpServerv4Scope -ScopeId 172.16.0.0 |
 Get-DhcpServerv4OptionValue -ScopeId 172.16.0.0 |
     Format-Table OptionId, Name, Value -AutoSize
 ```
-![alt text](../Screenshots/Network-Services/DHCP/08-DHCP-Scope-Options-Verification.png)
 
-The configured scope options are:
+The output confirms the configured scope options:
 
 - Option 003 — Router: `172.16.0.1`
 - Option 006 — DNS Servers: `172.16.0.1`
 - Option 015 — DNS Domain Name: `juancloudsolutions.com`
+- Option 051 — Lease: `691200` seconds (8 days)
 
-### Exclusion ranges and scope statistics
+![Get-DhcpServerv4OptionValue output listing the router, DNS server, DNS domain name and lease options](../Screenshots/Network-Services/DHCP/08-DHCP-Scope-Options-Verification.png)
 
-```powershell
-Get-DhcpServerv4ExclusionRange -ScopeId 172.16.0.0
+*Figure 14. Scope options returned for `172.16.0.0`.*
 
-Get-DhcpServerv4ScopeStatistics -ScopeId 172.16.0.0
-```
-
-The DHCP management console displays green status icons for the server and IPv4 node after configuration.
+The DHCP management console also displays green status icons for the server and IPv4 node.
 
 ![DHCP management console displaying green status icons](../Screenshots/Network-Services/DHCP/05-IPv4-Green-Icon-Status.png)
 
-*Figure 11. DHCP management console status following configuration.*
+*Figure 15. DHCP management console status following configuration.*
 
 ## 7. CLIENT1 Lease and Connectivity Validation
 
-After the DHCP service, scope, authorization, and interface bindings are configured, I validate the client configuration separately.
+CLIENT1 originally had an APIPA address, as shown in the [CLIENT1 initial configuration screenshot](../Screenshots/Environment-Setup/07-Client-Initial-IP-Configuration.png). After the DHCP server was configured, I validated the client side.
 
-*Note: CLIENT1 had an APIPA initially, as documented on [CLIENT1 Initial Configuration](../Screenshots/Environment-Setup/07-Client-Initial-IP-Configuration.png).*
+### Client lease
 
-### Renew the client lease
-
-On CLIENT1, I run:
+On CLIENT1, I released and renewed the lease, then reviewed the full configuration:
 
 ```powershell
 ipconfig /release
 ipconfig /renew
 ipconfig /all
 ```
-![alt text](../Screenshots/Network-Services/DHCP/10-CLIENT1-DHCP-Verification-With-Ipconfig.png)
 
-The client configuration shows the intended configuration:
+CLIENT1 received the expected configuration from DC1:
 
-| Setting | Expected value |
+| Setting | Result |
 |---|---|
-| IPv4 address | An available address from `172.16.0.100`–`172.16.0.200` |
+| IPv4 address | `172.16.0.100` (first address in the pool) |
 | Subnet mask | `255.255.255.0` |
 | Default gateway | `172.16.0.1` |
+| DHCP server | `172.16.0.1` |
 | DNS server | `172.16.0.1` |
 | DNS suffix | `juancloudsolutions.com` |
 
-### Review the DHCP lease
+![ipconfig /all output on CLIENT1 showing the 172.16.0.100 lease, gateway, DNS server and DNS suffix from DC1](../Screenshots/Network-Services/DHCP/10-CLIENT1-DHCP-Verification-With-Ipconfig.png)
 
-After CLIENT1 requests an address, I inspect the lease table on DC1:
+*Figure 16. CLIENT1 lease and options after `ipconfig /renew`.*
+
+### Server-side lease record
+
+On DC1, I confirmed the matching lease:
 
 ```powershell
 Get-DhcpServerv4Lease -ScopeId 172.16.0.0 |
     Format-Table IPAddress, HostName, ClientId, AddressState
 ```
 
-![alt text](../Screenshots/Network-Services/DHCP/11-CLIENT1-DHPC-Lease.png)
+The lease table shows `172.16.0.100` assigned to `CLIENT1.juancloudsolutions.com` in the `Active` state.
 
-### Test connectivity
+![Get-DhcpServerv4Lease output showing an active lease for CLIENT1 at 172.16.0.100](../Screenshots/Network-Services/DHCP/11-CLIENT1-DHPC-Lease.png)
 
-I use separate tests to check gateway reachability, DNS resolution, and outbound connectivity:
+*Figure 17. Active DHCP lease for CLIENT1 on DC1.*
+
+### Connectivity tests
+
+I ran separate tests on CLIENT1 for gateway reachability, internal DNS, external DNS and outbound HTTPS:
 
 ```powershell
-# Test reachability of the internal gateway
+# Gateway reachability
 Test-Connection 172.16.0.1 -Count 4
 
-# Test DNS resolution using the domain controller
+# Domain DNS resolution through DC1
 Resolve-DnsName juancloudsolutions.com -Server 172.16.0.1
 
-# Test public DNS resolution through the configured DNS service
+# Public DNS resolution through DC1
 Resolve-DnsName www.microsoft.com -Server 172.16.0.1
 
-# Test outbound HTTPS connectivity after RRAS/NAT is configured
+# Outbound HTTPS through RRAS/NAT
 Test-NetConnection www.microsoft.com -Port 443
 ```
-**🟢 CLIENT1 Passed all the tests**
 
-![alt text](../Screenshots/Network-Services/DHCP/12-CLIENT1-Gateway-and-Domain-DNS-Tests.png)
-![alt text](../Screenshots/Network-Services/DHCP/13-CLIENT1-External-DNS-and-HTTPS-Tests.png)
+All four tests succeeded. The gateway replied to four pings, DC1 resolved both the domain name and `www.microsoft.com`, and `Test-NetConnection` returned `TcpTestSucceeded : True` from source address `172.16.0.100`.
 
-A successful DHCP lease confirms address assignment. Internet connectivity on CLIENT1 also supports RRAS/NAT configuration being operational.
+![CLIENT1 gateway ping and domain DNS resolution results](../Screenshots/Network-Services/DHCP/12-CLIENT1-Gateway-and-Domain-DNS-Tests.png)
 
+*Figure 18. Gateway reachability and domain DNS resolution from CLIENT1.*
 
+![CLIENT1 public DNS resolution and successful TCP 443 test to www.microsoft.com](../Screenshots/Network-Services/DHCP/13-CLIENT1-External-DNS-and-HTTPS-Tests.png)
+
+*Figure 19. Public DNS resolution and outbound HTTPS from CLIENT1.*
+
+The lease confirms DHCP address assignment. The successful HTTPS test also shows that RRAS/NAT on DC1 was forwarding client traffic at the time of testing.
 
 ## 8. Troubleshooting
 
@@ -339,12 +322,13 @@ I configured a DHCP IPv4 scope for the lab's internal `172.16.0.0/24` network. T
 
 I corrected the DHCP router option to `172.16.0.1` and recaptured the gateway screenshot. The post-installation workflow creates the DHCP Administrators and DHCP Users security groups.
 
-The authorization, interface-binding, scope and option checks, client lease, and client connectivity tests are documented in Sections 5–7. CLIENT1 passed the recorded connectivity tests. The [RRAS/NAT module](03-Routing-and-Remote-Access.md) documents the routing configuration and separate outbound connectivity verification. Recheck these settings if the lab changes.
+The authorization, binding, scope and option checks, client lease and client connectivity tests are documented in Sections 5–7, and CLIENT1 passed all recorded tests. The [RRAS/NAT module](03-Routing-and-Remote-Access.md) documents the routing configuration.
 
 ## References
 
 - [Microsoft Learn: Install and configure DHCP Server on Windows Server](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server)
 - [Microsoft Learn: What is DHCP Server in Windows Server?](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top)
 - [Microsoft Learn: DHCP scopes](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes)
+- [Microsoft Learn: DHCP server binding to static IP addresses](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/ee941100(v=ws.10))
 - [Microsoft Learn: Deploy DHCP using Windows PowerShell](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-deploy-wps)
 - [Microsoft Learn: Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups)
