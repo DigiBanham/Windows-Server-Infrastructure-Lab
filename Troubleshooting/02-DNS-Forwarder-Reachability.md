@@ -15,7 +15,7 @@ Each forwarder was tested using `Resolve-DnsName` over both UDP (the default) an
 | `fd17:625c:f037:2::3` | UDP | Query timed out |
 | `fd17:625c:f037:2::3` | TCP | Socket communication error |
 
-The IPv6 address was a ULA from the local network's DNS service but was not reachable from DC1 during testing.
+The IPv6 forwarder is in the `fd17:625c:f037:2::/64` prefix that VirtualBox NAT advertises to DC1's External adapter ([adapter addresses](../Screenshots/Desktop-Experience/Active-Directory/DNS-Configuration-and-Troubleshooting/11-Associating-IP-Addresses-To-NAdapter.png)). It was most likely the VirtualBox NAT IPv6 DNS address rather than a home-network DNS server, and it did not answer queries from DC1 during testing.
 
 ## Corrective action
 

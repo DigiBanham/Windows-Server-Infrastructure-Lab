@@ -1,6 +1,6 @@
 # Screenshot index
 
-All **70 source screenshots** assigned to this repository are indexed below. Images retain their original filenames and bytes. The companion repository indexes the remaining evidence from the same shared homelab.
+This index lists the screenshots stored in this repository. Related screenshots from the same homelab are indexed in the [AD DS repository](https://github.com/DigiBanham/Active-Directory-DS-Portfolio/blob/main/Screenshots/README.md).
 
 ## Environment setup
 

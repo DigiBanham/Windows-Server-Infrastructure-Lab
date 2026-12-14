@@ -48,7 +48,7 @@ Hands-on Windows Server infrastructure deployment and network-service administra
 
 - Deployed two VMs, assigned virtual hardware, configured dual network interfaces and verified static addressing and routing.
 - Configured IPv4 DNS client settings and DNS listening/registration on a multihomed domain controller.
-- Configured DHCP scope, authorization, interface binding, gateway and DNS options; documented client lease and connectivity verification.
+- Configured a DHCP scope, server authorization, and gateway and DNS options; verified the interface binding, client lease and connectivity.
 - Implemented RRAS routing/NAT with separate internal and external interfaces; verified external DNS resolution and outbound TCP/443 connectivity.
 - Tested DNS forwarders over IPv4/IPv6 and UDP/TCP, removed an unreachable forwarder and verified external resolution; retained diagnostic limitations.
 - Configured two external NIST NTP peers and verified Stratum 2 synchronization and a passing DCDIAG Windows Time check.
