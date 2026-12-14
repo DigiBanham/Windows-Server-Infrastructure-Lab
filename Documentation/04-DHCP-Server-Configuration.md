@@ -8,30 +8,7 @@ I configured a DHCP scope for the `172.16.0.0/24` subnet. The scope distributes 
 
 ## 1. Lab Environment and Network Design
 
-I built the lab in Oracle VirtualBox with two virtual machines:
-
-- **DC1:** Windows Server 2025 Datacenter Evaluation (Desktop Experience), configured as the domain controller and DHCP server.
-- **CLIENT1:** Windows 11 Enterprise Evaluation, connected to the same VirtualBox Internal Network as DC1's Internal adapter.
-
-The Active Directory domain is `juancloudsolutions.com`.
-
-### DC1 network adapters
-
-| Adapter | VirtualBox connection | IPv4 configuration | Purpose |
-|---|---|---|---|
-| External | NAT | DHCP-assigned address; previously observed as `10.0.2.15` | Upstream connectivity |
-| Internal | Internal Network | Static `172.16.0.1/24`; no default gateway | Domain and client network |
-
-The DHCP scope serves the `172.16.0.0/24` internal subnet. DC1's Internal adapter uses the static address `172.16.0.1`, which is outside the DHCP pool.
-
-### Client traffic flow
-
-1. CLIENT1 obtains its IPv4 configuration from DC1's DHCP service over the Internal Network.
-2. CLIENT1 uses `172.16.0.1` as its default gateway.
-3. DC1 forwards client traffic through its Routing and Remote Access (RRAS) NAT configuration.
-4. DC1's External adapter sends the traffic to the VirtualBox NAT network.
-
-The Internal adapter does not have a default gateway. The upstream default route is configured on DC1's External adapter.
+The virtual machines, adapter names and addressing plan are documented in [Environment and Server Configuration](01-Environment-and-Server-Configuration.md). Two points matter for DHCP. The scope serves the `172.16.0.0/24` VirtualBox Internal Network, and DC1's Internal adapter uses the static address `172.16.0.1`, which is outside the pool and makes the adapter eligible for the DHCP server binding (Section 5). DC1's External adapter receives its address from VirtualBox NAT. Client traffic leaving the subnet is routed through DC1's RRAS/NAT configuration, documented in [Routing and Remote Access](03-Routing-and-Remote-Access.md).
 
 ## 2. DHCP Server Role Installation
 

@@ -10,21 +10,7 @@ This implementation uses the **Routing** role service and NAT. It does not deplo
 
 ## 1. Lab Environment and Network Design
 
-I built the lab in Oracle VirtualBox with two virtual machines:
-
-- **DC1:** Windows Server 2025 Datacenter Evaluation (Desktop Experience), configured as the domain controller and RRAS gateway.
-- **CLIENT1:** Windows 11 Enterprise Evaluation, connected to the same VirtualBox Internal Network as DC1's Internal adapter.
-
-The Active Directory domain is `juancloudsolutions.com`.
-
-### DC1 network adapters
-
-| Adapter | VirtualBox connection | IPv4 configuration | Purpose |
-|---|---|---|---|
-| External | NAT | DHCP-assigned; previously observed as `10.0.2.15` | Upstream connectivity |
-| Internal | Internal Network | Static `172.16.0.1/24`; no default gateway | Private lab network and client gateway |
-
-The DHCP scope serves the internal `172.16.0.0/24` subnet with addresses from `172.16.0.100` through `172.16.0.200`. DHCP Option 003 provides `172.16.0.1` as the default gateway, and Option 006 provides `172.16.0.1` as the DNS server. The DNS suffix is `juancloudsolutions.com`.
+The virtual machines, adapter names and addressing plan are documented in [Environment and Server Configuration](01-Environment-and-Server-Configuration.md), and the client scope in [DHCP Server Configuration](04-DHCP-Server-Configuration.md). For routing, DC1's External adapter receives a DHCP address from VirtualBox NAT, and its Internal adapter uses the static address `172.16.0.1/24`. DHCP Option 003 gives clients `172.16.0.1` as their default gateway.
 
 ### Client traffic flow
 
