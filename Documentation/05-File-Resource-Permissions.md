@@ -8,7 +8,7 @@ This exercise uses the existing domain environment to examine group-based resour
 
 I created a folder named `Project 1` on DC1 and examined how Active Directory security groups can be assigned NTFS permissions through the folder's Security properties.
 
-The initial permission configuration demonstrates a direct assignment to the `Recruiters` security group, including Read & Execute, List Folder Contents, and Read permissions.
+The initial permission configuration demonstrates a direct assignment to the [`Recruiters`](https://github.com/DigiBanham/Active-Directory-DS-Portfolio/blob/main/Documentation/07-ADUC-Administration-and-Resource-Permissions.md#:~:text=Recruiters,-Global_) security group, including Read & Execute, List Folder Contents, and Read permissions.
 
 ![Configuring group-based NTFS permissions](../Screenshots/Desktop-Experience/User-and-Group-Management/14-Modifying-Group-File-Permissions.png)
 
