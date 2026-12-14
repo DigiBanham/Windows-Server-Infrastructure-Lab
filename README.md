@@ -11,9 +11,6 @@ Hands-on Windows Server infrastructure deployment and network-service administra
 | Client | 1 (`CLIENT1`) |
 | Internal IPv4 subnet | `172.16.0.0/24` |
 | DHCP address pool | 101 addresses (`172.16.0.100`–`172.16.0.200`) |
-| Implementation modules | 4 |
-| Troubleshooting case study files | 3 |
-| Source screenshots indexed | 70 |
 
 ## Explore by technical competency
 
