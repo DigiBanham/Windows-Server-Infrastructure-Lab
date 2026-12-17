@@ -45,11 +45,6 @@ This index lists the screenshots stored in this repository. Related screenshots 
 - [29a Final DCDIAG DNS Results](Desktop-Experience/Active-Directory/DNS-Configuration-and-Troubleshooting/29a-Final-DCDIAG-DNS-Results.png)
 - [29b Final DCDIAG DNS Results](Desktop-Experience/Active-Directory/DNS-Configuration-and-Troubleshooting/29b-Final-DCDIAG-DNS-Results.png)
 
-## NTFS resource permission evidence
-
-- [13 Adding Group to File Permissions](Desktop-Experience/User-and-Group-Management/13-Adding-Group-to-File-Permissions.png)
-- [14 Modifying Group File Permissions](Desktop-Experience/User-and-Group-Management/14-Modifying-Group-File-Permissions.png)
-
 ## DHCP server configuration
 
 - [01 DHCP Install](Network-Services/DHCP/01-DHCP-Install.png)
