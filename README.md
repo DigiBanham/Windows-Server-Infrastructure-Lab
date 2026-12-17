@@ -1,6 +1,6 @@
 # Windows Server Infrastructure Lab
 
-Hands-on Windows Server infrastructure deployment and network-service administration in Oracle VirtualBox. This repository documents the virtualization environment, DNS, DHCP, routing/NAT, Windows Time and initial file resource permissions used by the companion [Active Directory Domain Services Portfolio](https://github.com/DigiBanham/Active-Directory-DS-Portfolio). Both repositories describe the same shared lab, not two independent deployments.
+Hands-on Windows Server infrastructure deployment and network-service administration in Oracle VirtualBox. This repository documents the virtualization environment, DNS, DHCP, routing/NAT and Windows Time used by the companion [Active Directory Domain Services Portfolio](https://github.com/DigiBanham/Active-Directory-DS-Portfolio). Both repositories describe the same shared lab, not two independent deployments.
 
 ## Project at a glance
 
@@ -22,7 +22,6 @@ Hands-on Windows Server infrastructure deployment and network-service administra
 | DNS registration and listening interfaces | [Multihomed DNS registration](Troubleshooting/01-Multihomed-DNS-Registration.md) |
 | DNS resolution and forwarder diagnostics | [DNS forwarder reachability](Troubleshooting/02-DNS-Forwarder-Reachability.md) |
 | Windows Time and NTP | [Domain controller health and time synchronization](Troubleshooting/03-Domain-Controller-Health-and-Time.md) |
-| Resource permissions | [Initial NTFS exercise](Documentation/05-File-Resource-Permissions.md) |
 | Command-line administration | [PowerShell command index](PowerShell/README.md) |
 | Evidence and references | [Screenshot index](Screenshots/README.md) · [Technical references](References/README.md) |
 
@@ -49,17 +48,16 @@ Hands-on Windows Server infrastructure deployment and network-service administra
 - Implemented RRAS routing/NAT with separate internal and external interfaces; verified external DNS resolution and outbound TCP/443 connectivity.
 - Tested DNS forwarders over IPv4/IPv6 and UDP/TCP, removed an unreachable forwarder and verified external resolution; retained diagnostic limitations.
 - Configured two external NIST NTP peers and verified Stratum 2 synchronization and a passing DCDIAG Windows Time check.
-- Examined direct group-based NTFS resource permissions; full AGDLP resource assignment and effective access are not yet verified.
 
 ## Scope and design notes
 
 - Resource-constrained, self-directed lab, not production architecture: AD DS, DNS, DHCP, RRAS and time services share DC1. Production role separation and redundancy require design review.
 - RRAS provides routing/NAT only; VPN and DirectAccess are not implemented.
-- Domain deployment, AD-integrated DNS/service discovery, account administration, authorization testing and AD-specific scripts are in the [AD DS portfolio](https://github.com/DigiBanham/Active-Directory-DS-Portfolio).
+- Domain deployment, AD-integrated DNS/service discovery, account administration, AGDLP and NTFS permissions, authorization testing and AD-specific scripts are in the [AD DS portfolio](https://github.com/DigiBanham/Active-Directory-DS-Portfolio).
 - Original evidence filenames and paths are retained even where directory names reflect the original integrated project. Module numbering is retained where practical.
 
 ## 🧭 Current learning and planned extensions
 
-**Currently learning / in progress:** Windows endpoint and network troubleshooting, ITSM ticketing workflows, shared folders, share/NTFS permissions, AGDLP resource assignment and effective-access validation. A dedicated domain member file server is a proposed expansion, subject to available hardware; it has not been deployed.
+**Currently learning / in progress:** Windows endpoint and network troubleshooting, ITSM ticketing workflows, shared folders and share permissions. A dedicated domain member file server is a proposed expansion, subject to available hardware; it has not been deployed.
 
 **Planned — advanced projects:** Server Core administration and [infrastructure PowerShell automation](PowerShell/README.md#deferred-automation-plans). No future configuration is represented as completed.
